@@ -26,7 +26,12 @@
     "test:lab6:waiting": "playwright test -c experiments.config.ts waiting --repeat-each=10",
     "test:lab6:model": "playwright test -c experiments.config.ts model --repeat-each=10",
     "test:lab6:diagnostic": "playwright test -c diagnostic.config.ts",
-    "report:lab6": "playwright show-report"
+    "report:lab6": "playwright show-report",
+    "test:lab7": "playwright test -c playwright.lab7.config.ts",
+    "test:lab7:variant": "playwright test -c playwright.lab7.config.ts variant2",
+    "test:lab7:repeat": "playwright test -c playwright.lab7.config.ts variant2 --repeat-each=5",
+    "test:lab7:headed": "playwright test -c playwright.lab7.config.ts --headed",
+    "report:lab7": "playwright show-report playwright-report/lab7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -20,6 +20,7 @@
     "playwright.config.ts",
     "experiments.config.ts",
     "diagnostic.config.ts",
-    "stability.config.ts"
+    "stability.config.ts",
+    "playwright.lab7.config.ts"
   ]
 }

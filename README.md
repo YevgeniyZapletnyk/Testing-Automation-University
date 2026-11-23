@@ -226,3 +226,30 @@ npm run report:lab6
 Експерименти не входять до основного набору Playwright. HTML-звіт,
 JSON-результати та скріншоти створюються локально. Звіти, результати,
 кеш і `node_modules` виключені з Git.
+
+## Лабораторна 7: складні сценарії UI, варіант 2
+
+Тести The Internet розміщені в `tests/ui-lab7`, конфігурація -
+`playwright.lab7.config.ts`. Набір містить 17 сценаріїв у Chromium:
+форми, таблиці, діалоги, файли, вкладки, фрейми та динамічний вміст.
+Варіант 2 перевіряє початкові стани списку й прапорців та стани
+після кожного кроку серії дій. Явних пауз немає.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:lab7
+npm run test:lab7:variant
+npm run test:lab7:repeat
+npm run test:lab7:headed
+npm run report:lab7
+```
+
+Потрібне з'єднання з https://the-internet.herokuapp.com. За потреби
+адресу стенда можна передати через змінну середовища BASE_URL.
+Файл для вивантаження: `tests/ui-lab7/files/upload-sample.txt`.
+Результати створюються в `test-results/lab7`, `evidence/lab7`
+і `playwright-report/lab7`; ці папки виключені з Git.
+Команди попередніх лабораторних залишилися без змін.
+Word-звіт, план захисту, скріншоти та допоміжні засоби створення
+документа до цієї гілки не додаються.
