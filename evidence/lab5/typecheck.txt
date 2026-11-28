@@ -1,4 +1,0 @@
-
-> lab1-bmi-variant2@1.0.0 typecheck
-> tsc --noEmit
-

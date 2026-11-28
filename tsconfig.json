@@ -1,26 +1,13 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "strict": true,
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
+    "types": ["node"],
     "skipLibCheck": true,
-    "types": ["node", "vitest/globals"]
+    "noEmit": true
   },
-  "include": [
-    "src/**/*.ts",
-    "tests/**/*.ts",
-    "tools/**/*.ts",
-    "vitest.config.ts",
-    "vitest.api.config.ts",
-    "experiments/**/*.ts",
-    "playwright.config.ts",
-    "experiments.config.ts",
-    "diagnostic.config.ts",
-    "stability.config.ts",
-    "playwright.lab7.config.ts"
-  ]
+  "include": ["tests/**/*.ts", "playwright.config.ts"]
 }
