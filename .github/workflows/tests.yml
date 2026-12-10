@@ -1,0 +1,151 @@
+name: Tests
+run-name: Lab 9 | ${{ inputs.inject_failure && 'diagnostic failure' || 'normal' }} | ${{ inputs.shard_count || '4' }} shards
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      inject_failure:
+        description: 'Навмисно очікувати 7 товарів замість 6'
+        type: boolean
+        default: false
+      shard_count:
+        description: 'Кількість частин для порівняння часу'
+        type: choice
+        options: ['4', '1']
+        default: '4'
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: lab9
+env:
+  CI: 'true'
+  TZ: Europe/Kyiv
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lab9/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:config
+  smoke:
+    needs: quick
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      HOME: /root
+      SHARD_ID: smoke
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run test:smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-results
+          path: |
+            lab9/blob-report/
+            lab9/allure-results/
+            lab9/playwright-report/
+            lab9/test-results/
+            lab9/evidence/results.json
+          retention-days: 7
+  regression:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shard_count == '1' && '[1]' || '[1,2,3,4]') }}
+    env:
+      HOME: /root
+      SHARD_ID: ${{ matrix.shard }}
+      INJECT_FAILURE: ${{ inputs.inject_failure && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test --shard=${{ matrix.shard }}/${{ inputs.shard_count || '4' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-${{ matrix.shard }}
+          path: |
+            lab9/blob-report/
+            lab9/allure-results/
+            lab9/test-results/
+            lab9/evidence/results.json
+          retention-days: 7
+  report:
+    needs: [quick, smoke, regression]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      QUICK_STATUS: ${{ needs.quick.result }}
+      SMOKE_STATUS: ${{ needs.smoke.result }}
+      REGRESSION_STATUS: ${{ needs.regression.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lab9/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        if: needs.regression.result != 'skipped'
+        with:
+          pattern: regression-*
+          path: lab9/downloaded
+      - uses: actions/download-artifact@v4
+        if: needs.regression.result == 'skipped' && needs.smoke.result != 'skipped'
+        with:
+          name: smoke-results
+          path: lab9/downloaded/smoke-results
+      - run: node scripts/collect-reports.cjs
+      - run: node scripts/build-site.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-report
+          path: lab9/site/
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: lab9/site/
+  deploy:
+    needs: report
+    if: always() && needs.report.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish HTML report
+        id: deployment
+        uses: actions/deploy-pages@v4
