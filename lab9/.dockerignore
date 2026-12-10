@@ -1,0 +1,15 @@
+node_modules
+.npm-cache
+.git
+.auth
+evidence
+playwright-report*
+test-results*
+blob-report*
+allure-results*
+allure-report*
+all-blob-reports
+site
+*.docx
+*.md
+repository
